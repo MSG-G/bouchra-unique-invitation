@@ -42,17 +42,29 @@ export const Route = createFileRoute("/")({
 function Invitation() {
   const settings = Route.useLoaderData();
   const [rsvpOpen, setRsvpOpen] = useState(false);
+  const [invitationOpened, setInvitationOpened] = useState(false);
   const [shopNoticeOpen, setShopNoticeOpen] = useState(false);
-  const showShopNotice = useCallback((): void => {
-    setShopNoticeOpen(true);
+  const onInvitationOpened = useCallback((): void => {
+    setInvitationOpened(true);
   }, []);
+  useEffect(() => {
+    if (!invitationOpened) {
+      return () => {};
+    }
+    const timer = window.setTimeout(() => {
+      setShopNoticeOpen(true);
+    }, 8_000);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [invitationOpened]);
   useEffect(() => {
     if (!shopNoticeOpen || rsvpOpen) {
       return () => {};
     }
     const timer = window.setTimeout(() => {
       setShopNoticeOpen(false);
-    }, 8000);
+    }, 4_000);
     return () => {
       window.clearTimeout(timer);
     };
@@ -91,7 +103,7 @@ function Invitation() {
   };
   return (
     <>
-      <Entrance onOpened={showShopNotice} />
+      <Entrance onOpened={onInvitationOpened} />
       {shopNoticeOpen && !rsvpOpen && (
         <aside className="shop-notice" aria-label="Boutique Bouchra Unique Interior">
           <MapPin className="shop-notice-icon" aria-hidden="true" />
